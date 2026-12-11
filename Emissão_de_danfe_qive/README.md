@@ -69,7 +69,7 @@ Copie `smart_qive.config.example.json` para `smart_qive.config.json` e preencha:
 Não são lançadas, e vão para o relatório com o motivo:
 
 - nota que **já está no Smart**: mesma chave de acesso, mesmo fornecedor + número, ou entrada no Estoque;
-- compra do **Mercado Livre, paga no cartão ou feita por marketplace**: essas vão pelo [Smart CPG](../SmartCpgApp/);
+- compra do **Mercado Livre, paga no cartão ou feita por marketplace**: essas vão pelo [Smart CPG](../Emiss%C3%A3o_de_danfe_MercadoLivre/);
 - nota **sem duplicata**, ou com duplicatas que não fecham com o valor: ficam como **CONFERIR**;
 - devolução, remessa, bonificação, nota não autorizada pela SEFAZ, **XML alterado** depois de assinado, ou nota para outro destinatário;
 - fornecedor com retenção de impostos no cadastro, ou que não dá para cadastrar sozinho (CNPJ inativo na Receita).
