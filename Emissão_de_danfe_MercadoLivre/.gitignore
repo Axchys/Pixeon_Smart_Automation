@@ -1,0 +1,21 @@
+# build do Visual Studio / dotnet
+.vs/
+bin/
+obj/
+publish/
+instalador/Output/
+*.user
+
+# configuração e credenciais (nunca no git)
+SmartCpg.config.json
+ml_app.json
+ml_tokens.json
+Smart.ini
+.env
+
+# dados gerados pelo programa
+notas_ml/
+conferencia_*
+lancamentos_smart_*.csv
+lancados_smart.json
+*.xlsx

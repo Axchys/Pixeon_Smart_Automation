@@ -1,0 +1,51 @@
+SMART CPG (janela) - como compilar e usar
+
+1) Abra SmartCpgApp.slnx no Visual Studio, escolha Debug ou Release, plataforma x64, e rode (F5).
+   Ele baixa sozinho os pacotes (WindowsAppSDK, Microsoft.Data.SqlClient, System.Security.Cryptography.Xml).
+   Para instalar em outra máquina: dê dois cliques em gerar_instalador.bat (nesta pasta).
+   Ele compila, instala o Inno Setup se faltar e gera instalador\Output\SmartCpg_Setup_<versão>.exe.
+   Leve esse .exe, dê dois cliques e siga o assistente (instala em Arquivos de Programas\SmartCpg,
+   com atalho no menu Iniciar e na área de trabalho; atualizar é só rodar o instalador novo por cima).
+
+2) Tudo que o programa guarda fica em Documentos\SmartCpg:
+   SmartCpg.config.json (banco, usuário, IA), ml_app.json (Client ID/Secret/redirect), ml_tokens.json,
+   notas_ml\ (XML/PDF baixados), conferencia_*.json/.xlsx (cache da revisão), lancamentos_smart_*.csv,
+   lancados_smart.json (o que já foi lançado: evita lançar duas vezes).
+
+3) Uso:
+   Primeira vez - aba Configuração: banco (ou "Ler do Smart.ini"), usuário do Smart, Mercado Livre
+           (importe o JSON ou preencha Client ID/Secret/URL e clique Autorizar), IA (LM Studio). Salvar.
+   Depois  - aba ▶ Rodar: escolha o período, marque o que fazer e clique em Rodar. Ele:
+           baixa as notas do Mercado Livre -> confere no Smart o que já foi lançado ->
+           cadastra pela Receita os fornecedores que faltam -> lança o que não foi lançado
+           (com o PDF da NF anexado). As opções marcadas ficam salvas.
+   Conferir e lançar à mão - o que não foi lançado, com o motivo; dá para ajustar e lançar daqui.
+   Registro - tudo que o programa fez, com o número de cada compromisso gravado.
+
+4) Banco: o padrão é smart_hml (teste). Para outro banco, digite o nome dele de novo no campo de
+   liberação que aparece na aba 1.
+
+5) O mesmo .exe roda sem janela:  SmartCpgApp.exe --cli --ajuda
+
+OUTRO HOSPITAL
+  Configuração > Hospital: Id. do cartão (ex.: CARTÃO DE CRÉDITO XYZ), forma de pagamento,
+  Pag., conta bancária, CNPJ do hospital, dia de vencimento do cartão, compromisso modelo, CFO do
+  modelo, setor/conta padrão. "Buscar no banco" lista os Ids e formas que existem no Smart.
+  Acento e maiúscula não importam. Se o compromisso modelo não for desse cartão, o programa procura
+  outro sozinho. Clique em Salvar configuração.
+
+CLASSES NÃO AUTORIZADAS
+  Configuração > IA > Classes não autorizadas: uma por linha (código ou nome, ex.: COMPRAS NÃO
+  PADRONIZADOS), ou "Buscar classes no banco" e marcar na lista. Essas classes não vão para a IA,
+  não saem pelas regras sem IA e nota com elas não é lançada. Clique em Salvar configuração.
+
+RECLASSIFICAR (aba Reclassificar)
+  Para compromissos que o programa já gravou numa classe errada (ex.: COMPRAS NÃO PADRONIZADOS).
+  Escolha o período (data da NF) e a classe errada, clique em "Buscar e reavaliar": a IA escolhe de
+  novo SEM essa classe (e sem as não autorizadas). Nada é gravado nessa etapa. Confira, troque o
+  código da nova CFO se quiser, marque e clique em "Aplicar as marcadas no Smart": troca CFO, setor,
+  conta e conta contábil da classificação e o prefixo da Obs, com auditoria. Fica de fora: o que
+  foi lançado à mão pela tela e compromisso com parcela paga ou cancelada.
+
+PAGAMENTO NO FIM DE SEMANA
+  Vencimento no dia da fatura; se cair em sábado/domingo, a data de pagamento vai para a segunda.

@@ -1,0 +1,13 @@
+{
+  "qive": {
+    "api_id": "SEU_API_ID_DO_QIVE",
+    "api_key": "SUA_API_KEY_DO_QIVE"
+  },
+  "sql": {
+    "servidor": "IP_OU_NOME_DO_SERVIDOR",
+    "banco": "smart_hml",
+    "usuario": "USUARIO_SQL",
+    "senha": ""
+  },
+  "cnpj_hospital": "00000000000000"
+}

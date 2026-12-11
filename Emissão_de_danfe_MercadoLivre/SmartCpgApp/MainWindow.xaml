@@ -1,0 +1,488 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="SmartCpgApp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SmartCpgApp"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Smart CPG - notas do Mercado Livre no Smart">
+
+    <Grid x:Name="Raiz" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabView x:Name="Abas" IsAddTabButtonVisible="False" CanReorderTabs="False" CanDragTabs="False" TabWidthMode="SizeToContent">
+
+            <!-- ============================================================ RODAR -->
+            <TabViewItem x:Name="AbaRodar" Header="▶ Rodar" IsClosable="False">
+                <Grid Padding="20,12,20,12" RowSpacing="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Período das compras" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <CalendarDatePicker x:Name="DataDe" Header="De" DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}" />
+                            <CalendarDatePicker x:Name="DataAte" Header="Até" DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}" />
+                            <Button Content="Mês passado" VerticalAlignment="Bottom" Click="BtnMesPassado_Click" />
+                            <Button Content="Este mês" VerticalAlignment="Bottom" Click="BtnEsteMes_Click" />
+                            <Button Content="Últimos 30 dias" VerticalAlignment="Bottom" Click="Btn30Dias_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Spacing="2">
+                        <TextBlock Text="O que fazer" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,4" />
+                        <CheckBox x:Name="ChkBaixar" Content="Baixar as notas do Mercado Livre (desmarcado: usa as últimas baixadas)" />
+                        <CheckBox x:Name="ChkCadastrar" Content="Cadastrar no Smart os fornecedores que faltam (consulta o CNPJ na Receita)" />
+                        <CheckBox x:Name="ChkLancar" Content="Lançar no Smart as notas que ainda não foram lançadas (desmarcado: só confere)" />
+                        <CheckBox x:Name="ChkIaRodar" Content="Usar a IA para sugerir a classificação" />
+                        <CheckBox x:Name="ChkReverSemNota" Content="Procurar de novo notas de compras que vieram sem XML" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="BtnRodar" Style="{StaticResource AccentButtonStyle}" Padding="40,10" FontSize="18" Click="BtnRodar_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE768;" />
+                                <TextBlock Text="Rodar" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="TxtRodarInfo" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="700"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <InfoBar x:Name="BarResultado" Grid.Row="3" IsOpen="False" IsClosable="True" Title="Resultado" />
+
+                    <TextBox x:Name="TxtLogRodar" Grid.Row="4" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas" FontSize="12"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                </Grid>
+            </TabViewItem>
+
+            <!-- ============================================================ CONFIGURAÇÃO -->
+            <TabViewItem x:Name="AbaConfig" Header="Configuração" IsClosable="False">
+                <ScrollViewer Padding="20,12,20,20">
+                    <StackPanel Spacing="18" MaxWidth="980" HorizontalAlignment="Left">
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Banco de dados do Smart" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <Grid ColumnSpacing="12" RowSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtServidor" Header="Servidor (ServerName)" Grid.Column="0" />
+                                <TextBox x:Name="TxtBanco" Header="Banco (DataBase)" Grid.Column="1" TextChanged="TxtBanco_TextChanged" />
+                                <TextBox x:Name="TxtSqlUsuario" Header="Login SQL (LogId)" Grid.Column="2" />
+                                <PasswordBox x:Name="TxtSqlSenha" Header="Senha SQL (LogPass)" Grid.Column="3" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnLerIni" Content="Ler do Smart.ini..." Click="BtnLerIni_Click" />
+                                <Button x:Name="BtnTestarBanco" Content="Testar conexão" Click="BtnTestarBanco_Click" />
+                            </StackPanel>
+                            <InfoBar x:Name="AvisoProducao" IsOpen="False" IsClosable="False" Severity="Warning"
+                                     Title="Banco que não é o de teste"
+                                     Message="Para lançar neste banco, digite o nome dele de novo abaixo. Sem isso o programa só roda no smart_hml.">
+                                <InfoBar.Content>
+                                    <TextBox x:Name="TxtLiberarBanco" PlaceholderText="digite o nome do banco para liberar" Width="320" Margin="0,0,0,12" HorizontalAlignment="Left" />
+                                </InfoBar.Content>
+                            </InfoBar>
+                            <TextBlock x:Name="ResBanco" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Usuário do Smart (vai nos compromissos)" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBox x:Name="TxtUsuario" Header="Login do Smart" Width="240" HorizontalAlignment="Left" CharacterCasing="Upper" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Hospital (o que muda de um hospital para outro)" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="Id do cartão e forma de pagamento: escreva como aparece na tela do Smart (acento e maiúscula não importam) ou o código. Clique em 'Buscar no banco' para escolher da lista. Deixe Pag./conta em branco para usar o que está no compromisso modelo." />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.6*" />
+                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="CmbCartao" Header="Id. do cartão (campo Id. do compromisso)" Grid.Column="0" IsEditable="True" HorizontalAlignment="Stretch" />
+                                <ComboBox x:Name="CmbFormaPgto" Header="Forma de pagamento" Grid.Column="1" IsEditable="True" HorizontalAlignment="Stretch" />
+                                <Button x:Name="BtnBuscarHospital" Grid.Column="2" Content="Buscar no banco" VerticalAlignment="Bottom" Click="BtnBuscarHospital_Click" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="1.6*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtPagamento" Header="Pag." Grid.Column="0" />
+                                <TextBox x:Name="TxtContaBancaria" Header="Conta bancária (cpg_ccr_banco)" Grid.Column="1" />
+                                <TextBox x:Name="TxtCnpjHospital" Header="CNPJ do hospital (destinatário das NF)" Grid.Column="2" />
+                                <NumberBox x:Name="NumDiaVenc" Header="Dia de vencimento do cartão" Grid.Column="3" Minimum="1" Maximum="31" SpinButtonPlacementMode="Compact" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtModelo" Header="Compromisso modelo (série.número)" PlaceholderText="em branco = procura sozinho" Grid.Column="0" />
+                                <TextBox x:Name="TxtModeloCfo" Header="CFO do modelo" Grid.Column="1" />
+                                <TextBox x:Name="TxtSetorPadrao" Header="Setor padrão" Grid.Column="2" />
+                                <TextBox x:Name="TxtContaPadrao" Header="Conta padrão" Grid.Column="3" />
+                            </Grid>
+                            <TextBlock x:Name="ResHospital" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Mercado Livre" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="1.4*" />
+                                    <ColumnDefinition Width="1.4*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtMlId" Header="Client ID (App ID)" Grid.Column="0" />
+                                <PasswordBox x:Name="TxtMlSecret" Header="Client Secret (chave)" Grid.Column="1" />
+                                <TextBox x:Name="TxtMlRedirect" Header="URL de redirecionamento autorizada" Grid.Column="2" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnImportarMl" Content="Importar JSON do Mercado Livre..." Click="BtnImportarMl_Click" />
+                                <Button x:Name="BtnAutorizar" Content="Autorizar no navegador" Click="BtnAutorizar_Click" />
+                            </StackPanel>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtUrlCodigo" Header="Depois de autorizar, cole aqui a URL inteira da barra do navegador (tem ?code=TG-...)" />
+                                <Button x:Name="BtnTrocarCodigo" Grid.Column="1" Content="Salvar autorização" VerticalAlignment="Bottom" Click="BtnTrocarCodigo_Click" />
+                            </Grid>
+                            <TextBlock x:Name="ResMl" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="IA para escolher a classificação (CFO)" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="Sem IA, a CFO sai pela descrição dos produtos (SSD = informática, luva = material médico...). Nota sem pista na descrição não é lançada sozinha: fica para conferir." />
+                            <ToggleSwitch x:Name="TglIa" Header="Usar IA" OnContent="Ligada" OffContent="Desligada (CFO pela descrição dos produtos)" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="CmbIaProvedor" Header="Qual IA" Width="300" SelectionChanged="CmbIaProvedor_SelectionChanged">
+                                    <x:String>Gemini (Google, online)</x:String>
+                                    <x:String>LM Studio (neste computador ou na rede)</x:String>
+                                    <x:String>Outra API compatível com OpenAI</x:String>
+                                </ComboBox>
+                                <PasswordBox x:Name="TxtIaChave" Grid.Column="1" Header="Chave da API (Gemini: aistudio.google.com &gt; Get API key)" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.3*" />
+                                    <ColumnDefinition Width="1.3*" />
+                                    <ColumnDefinition Width="0.6*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtIaUrl" Header="Endereço da API" Grid.Column="0" />
+                                <ComboBox x:Name="CmbIaModelo" Header="Modelo" Grid.Column="1" IsEditable="True" HorizontalAlignment="Stretch" />
+                                <NumberBox x:Name="NumIaTimeout" Header="Tempo limite (s)" Grid.Column="2" Minimum="5" Maximum="900" SpinButtonPlacementMode="Compact" />
+                            </Grid>
+                            <Button x:Name="BtnTestarIa" Content="Testar IA e listar modelos" Click="BtnTestarIa_Click" />
+                            <TextBlock x:Name="ResIa" TextWrapping="Wrap" />
+
+                            <TextBlock Text="Classes não autorizadas" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="Classes (CFO) que o programa nunca usa: não aparecem para a IA, não saem pelas regras sem IA e uma nota com elas não é lançada. Uma por linha, pelo código ou pelo nome (ex.: COMPRAS NÃO PADRONIZADOS). Ou clique em 'Buscar classes no banco' e marque na lista." />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="1.4*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="6" Grid.Column="0">
+                                    <TextBox x:Name="TxtCfosProibidas" Header="Não autorizadas (uma por linha)" AcceptsReturn="True" TextWrapping="Wrap" Height="180"
+                                             ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                                    <Button x:Name="BtnBuscarCfos" Content="Buscar classes no banco" Click="BtnBuscarCfos_Click" />
+                                </StackPanel>
+                                <StackPanel Spacing="6" Grid.Column="1">
+                                    <TextBox x:Name="TxtFiltroCfo" Header="Classes do Smart (marque as não autorizadas)" PlaceholderText="filtrar..." TextChanged="TxtFiltroCfo_TextChanged" />
+                                    <ListView x:Name="LstCfos" SelectionMode="Multiple" Height="180" BorderThickness="1"
+                                              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" SelectionChanged="LstCfos_SelectionChanged" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="BtnSalvar" Content="Salvar configuração" Style="{StaticResource AccentButtonStyle}" Click="BtnSalvar_Click" />
+                            <Button x:Name="BtnAbrirPasta" Content="Abrir pasta de dados" Click="BtnAbrirPasta_Click" />
+                            <Button x:Name="BtnInspecionar" Content="Inspecionar o Smart (só leitura)" Click="BtnInspecionar_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabViewItem>
+
+
+            <!-- ============================================================ REVISÃO -->
+            <TabViewItem x:Name="AbaRevisao" Header="Conferir e lançar à mão" IsClosable="False">
+                <Grid Padding="12,8,12,8" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox x:Name="CmbConferencias" Header="Conferência (cache)" Width="330" SelectionChanged="CmbConferencias_SelectionChanged" />
+                        <ComboBox x:Name="CmbFiltro" Header="Mostrar" Width="200" SelectionChanged="CmbFiltro_SelectionChanged">
+                            <x:String>Todas</x:String>
+                            <x:String>Prontas para lançar</x:String>
+                            <x:String>Fornecedor sem cadastro</x:String>
+                            <x:String>Já estão no Smart</x:String>
+                            <x:String>Outras (lançar à mão)</x:String>
+                        </ComboBox>
+                        <Button Content="Recarregar" VerticalAlignment="Bottom" Click="BtnRecarregar_Click" />
+                        <Button Content="Abrir planilha" VerticalAlignment="Bottom" Click="BtnAbrirPlanilha_Click" />
+                        <TextBlock x:Name="TxtResumo" VerticalAlignment="Bottom" Margin="12,0,0,6" TextWrapping="Wrap" MaxWidth="560" />
+                    </StackPanel>
+
+                    <Expander x:Name="ExpSemCadastro" Grid.Row="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Header="Fornecedores sem cadastro no Smart">
+                        <StackPanel Spacing="6">
+                            <TextBlock TextWrapping="Wrap" Text="Estes CNPJs não estão na EMP do Smart. O programa consulta cada um na Receita (ReceitaWS) e cadastra só os campos da tela de Empresas: nome, razão social, CNPJ, status Ativa, impostos zerados, reter IR/PCC e escopo ISS Ambos. Empresa que não está ATIVA na Receita não é cadastrada." />
+                            <ListView x:Name="LstSemCadastro" SelectionMode="None" MaxHeight="180">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="local:SemCadastro">
+                                        <TextBlock Text="{x:Bind Texto}" IsTextSelectionEnabled="True" />
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnCadastrarEmp" Content="Consultar na Receita e cadastrar..." Style="{StaticResource AccentButtonStyle}" Click="BtnCadastrarEmp_Click" />
+                                <Button Content="Copiar lista" Click="BtnCopiarSemCadastro_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+
+                    <ScrollViewer Grid.Row="2" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Padding="12,4" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="80" />
+                                    <ColumnDefinition Width="260" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="64" />
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="260" />
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="380" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox x:Name="ChkTodas" Grid.Column="0" MinWidth="0" Click="ChkTodas_Click" ToolTipService.ToolTip="Marcar todas as prontas" />
+                                <TextBlock Grid.Column="1" Text="Id" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="Situação" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="NF" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="Fornecedor / credor no Smart" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="5" Text="Valor" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="6" Text="1º vencimento" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="7" Text="Competência" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="8" Text="CFO" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="9" Text="Setor" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="10" Text="Conta" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="11" Text="Observação" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="12" Text="Orç. OK" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="13" Text="Motivo / avisos" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </Grid>
+                            <ListView x:Name="LstNotas" Grid.Row="1" SelectionMode="None">
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Padding" Value="12,4" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="local:LinhaRevisao">
+                                        <Grid ColumnSpacing="8" Padding="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="40" />
+                                                <ColumnDefinition Width="56" />
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="260" />
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="150" />
+                                                <ColumnDefinition Width="64" />
+                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="260" />
+                                                <ColumnDefinition Width="60" />
+                                                <ColumnDefinition Width="380" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox Grid.Column="0" MinWidth="0" VerticalAlignment="Top" IsChecked="{x:Bind Confirmar, Mode=TwoWay}" IsEnabled="{x:Bind PodeConfirmar}" />
+                                            <TextBlock Grid.Column="1" Text="{x:Bind Id}" VerticalAlignment="Top" Margin="0,6,0,0" />
+                                            <TextBlock Grid.Column="2" Text="{x:Bind Situacao}" Foreground="{x:Bind CorSituacao}" FontWeight="SemiBold" VerticalAlignment="Top" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                            <StackPanel Grid.Column="3" Margin="0,6,0,0">
+                                                <TextBlock Text="{x:Bind Nf}" />
+                                                <TextBlock Text="{x:Bind Emissao}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4" Margin="0,6,0,0">
+                                                <TextBlock Text="{x:Bind Fornecedor}" TextWrapping="Wrap" ToolTipService.ToolTip="{x:Bind Produtos}" />
+                                                <TextBlock Text="{x:Bind CnpjTexto}" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <TextBlock Text="{x:Bind Produtos}" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontStyle="Italic" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="5" Text="{x:Bind ValorTexto}" VerticalAlignment="Top" Margin="0,6,0,0" />
+                                            <TextBox Grid.Column="6" Text="{x:Bind Venc1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind EdicaoVisivel}" PlaceholderText="dd/mm/aaaa" />
+                                            <TextBox Grid.Column="7" Text="{x:Bind Competencia, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind EdicaoVisivel}" PlaceholderText="aaaa/mm" />
+                                            <StackPanel Grid.Column="8" Visibility="{x:Bind EdicaoVisivel}">
+                                                <TextBox Text="{x:Bind Cfo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                <TextBlock Text="{x:Bind CfoNome, Mode=OneWay}" FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </StackPanel>
+                                            <TextBox Grid.Column="9" Text="{x:Bind Setor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind EdicaoVisivel}" />
+                                            <TextBox Grid.Column="10" Text="{x:Bind Conta, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind EdicaoVisivel}" />
+                                            <TextBox Grid.Column="11" Text="{x:Bind Obs, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind EdicaoVisivel}" TextWrapping="Wrap" AcceptsReturn="False" />
+                                            <CheckBox Grid.Column="12" MinWidth="0" VerticalAlignment="Top" IsChecked="{x:Bind OrcamentoOk, Mode=TwoWay}" Visibility="{x:Bind OrcamentoVisivel}" />
+                                            <TextBlock Grid.Column="13" Text="{x:Bind Motivo}" TextWrapping="Wrap" FontSize="12" IsTextSelectionEnabled="True" VerticalAlignment="Top" Margin="0,6,0,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="BtnLancar" Content="Lançar as marcadas no Smart" Style="{StaticResource AccentButtonStyle}" Click="BtnLancar_Click" />
+                        <Button x:Name="BtnSalvarRevisao" Content="Salvar revisão (sem lançar)" Click="BtnSalvarRevisao_Click" />
+                        <TextBlock x:Name="TxtLancarInfo" VerticalAlignment="Center" Margin="8,0,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </TabViewItem>
+
+            <!-- ============================================================ RECLASSIFICAR -->
+            <TabViewItem x:Name="AbaReclass" Header="Reclassificar" IsClosable="False">
+                <Grid Padding="12,8,12,8" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Spacing="8">
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Compromissos que o programa JÁ GRAVOU numa classe errada (ex.: COMPRAS NÃO PADRONIZADOS). Ele busca os do período (data da NF), pede a classe de novo à IA SEM essa classe e sem as não autorizadas, e mostra antes de mexer. Só altera os marcados; compromisso com parcela paga ou cancelada e o que foi lançado à mão pela tela ficam de fora." />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <CalendarDatePicker x:Name="ReDe" Header="NF de" DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}" />
+                            <CalendarDatePicker x:Name="ReAte" Header="até" DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}" />
+                            <ComboBox x:Name="CmbReClasse" Header="Classe errada (código ou nome)" IsEditable="True" Width="360" />
+                            <Button x:Name="BtnReClasses" Content="Listar classes" VerticalAlignment="Bottom" Click="BtnReClasses_Click" />
+                            <CheckBox x:Name="ChkReIa" Content="Usar IA" VerticalAlignment="Bottom" IsChecked="True" />
+                            <Button x:Name="BtnReBuscar" Content="Buscar e reavaliar (não grava)" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Bottom" Click="BtnReBuscar_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                    <InfoBar x:Name="BarRe" Grid.Row="1" IsOpen="False" IsClosable="True" />
+                    <ListView x:Name="LstRe" Grid.Row="2" SelectionMode="None">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="12,4" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:LinhaReclass">
+                                <Grid ColumnSpacing="10" Padding="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="40" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="100" />
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox Grid.Column="0" MinWidth="0" VerticalAlignment="Top" IsChecked="{x:Bind Aplicar, Mode=TwoWay}" IsEnabled="{x:Bind Pode}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Situacao}" Foreground="{x:Bind CorSituacao}" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                    <StackPanel Grid.Column="2" Margin="0,6,0,0">
+                                        <TextBlock Text="{x:Bind Compromisso}" IsTextSelectionEnabled="True" />
+                                        <TextBlock Text="{x:Bind Nf}" FontSize="12" />
+                                        <TextBlock Text="{x:Bind Emissao}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Margin="0,6,0,0">
+                                        <TextBlock Text="{x:Bind Fornecedor}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{x:Bind ValorTexto}" FontSize="12" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4" Margin="0,6,0,0">
+                                        <TextBlock Text="Atual" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{x:Bind Atual}" TextWrapping="Wrap" FontSize="12" />
+                                        <TextBlock Text="{x:Bind ObsAtual}" TextWrapping="Wrap" FontSize="11" FontStyle="Italic" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="5">
+                                        <TextBox Header="Nova CFO" Text="{x:Bind NovaCfo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{x:Bind Pode}" />
+                                        <TextBlock Text="{x:Bind NovaNome, Mode=OneWay}" TextWrapping="Wrap" FontSize="11" />
+                                        <TextBlock Text="{x:Bind SetorConta}" TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6" Margin="0,6,0,0">
+                                        <TextBlock Text="{x:Bind ObsNova}" TextWrapping="Wrap" FontSize="12" IsTextSelectionEnabled="True" />
+                                        <TextBlock Text="{x:Bind Motivo}" TextWrapping="Wrap" FontSize="12" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="BtnReAplicar" Content="Aplicar as marcadas no Smart" Style="{StaticResource AccentButtonStyle}" Click="BtnReAplicar_Click" />
+                        <Button x:Name="BtnReMarcar" Content="Marcar todas as PRONTAS" Click="BtnReMarcar_Click" />
+                        <Button x:Name="BtnReDesmarcar" Content="Desmarcar todas" Click="BtnReDesmarcar_Click" />
+                        <TextBlock x:Name="TxtReInfo" VerticalAlignment="Center" Margin="8,0,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </TabViewItem>
+
+            <!-- ============================================================ REGISTRO -->
+            <TabViewItem x:Name="AbaRegistro" Header="Registro" IsClosable="False">
+                <Grid Padding="12,8,12,8" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBox x:Name="TxtLog" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas" FontSize="12"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                        <Button Content="Limpar" Click="BtnLimparLog_Click" />
+                        <Button Content="Copiar tudo" Click="BtnCopiarLog_Click" />
+                    </StackPanel>
+                </Grid>
+            </TabViewItem>
+        </TabView>
+
+        <!-- barra de status -->
+        <Grid Grid.Row="1" Padding="12,6" ColumnSpacing="10" Background="{ThemeResource LayerFillColorDefaultBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ProgressRing x:Name="Girando" IsActive="False" Width="18" Height="18" />
+            <TextBlock x:Name="TxtStatus" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Pronto." />
+            <Button x:Name="BtnCancelar" Grid.Column="2" Content="Cancelar" IsEnabled="False" Click="BtnCancelar_Click" />
+        </Grid>
+    </Grid>
+</Window>

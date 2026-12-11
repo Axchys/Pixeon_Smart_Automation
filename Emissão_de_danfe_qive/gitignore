@@ -1,0 +1,11 @@
+# configuração com chaves, senha e CNPJ
+smart_qive.config.json
+Smart.ini
+
+# dados baixados e gerados (XMLs, PDFs, relatórios, registros de lançamento)
+qive_dados/
+*.csv
+
+__pycache__/
+*.pyc
+.env
