@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CoisasDaImagem.Views.ConfigPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:CoisasDaImagem.Models">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Padding="24,0">
+            <StackPanel MaxWidth="780" Spacing="28" Padding="0,24,0,32">
+
+                <TextBlock Text="Configurações do painel" Style="{StaticResource TitleTextBlockStyle}" />
+
+                <InfoBar x:Name="ErroFormulario" Severity="Error" IsClosable="True" IsOpen="False" />
+
+                <!-- Conexão -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Conexão com o banco do Smart" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CampoServidor" Header="Servidor" PlaceholderText="ex.: SRV-SMART\SQLEXPRESS" />
+                        <TextBox x:Name="CampoBanco" Grid.Column="1" Header="Banco de dados" PlaceholderText="ex.: SMART" />
+                    </Grid>
+
+                    <RadioButtons x:Name="CampoAutenticacao" Header="Autenticação" SelectionChanged="CampoAutenticacao_SelectionChanged">
+                        <x:String>Usuário e senha do SQL Server</x:String>
+                        <x:String>Usuário do Windows</x:String>
+                    </RadioButtons>
+
+                    <Grid x:Name="CamposUsuario" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CampoUsuario" Header="Usuário" PlaceholderText="ex.: painel_filas" />
+                        <PasswordBox x:Name="CampoSenha" Grid.Column="1" Header="Senha" />
+                    </Grid>
+
+                    <TextBlock
+                        Text="Use um usuário só de leitura, separado do login do Smart. O arquivo LEIAME.md tem o script que cria esse usuário."
+                        TextWrapping="Wrap"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="24">
+                        <CheckBox x:Name="CampoCriptografar" Content="Criptografar a conexão" />
+                        <CheckBox x:Name="CampoConfiar" Content="Confiar no certificado do servidor" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="BotaoTestar" Content="Testar conexão" Click="Testar_Click" />
+                        <ProgressRing x:Name="Testando" IsActive="False" Width="20" Height="20" />
+                    </StackPanel>
+                    <InfoBar x:Name="ResultadoTeste" IsClosable="True" IsOpen="False" />
+                </StackPanel>
+
+                <!-- Filas -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Filas mostradas no painel" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock
+                        Text="Cada fila é o código do médico ou prestador (psv_cod). O setor filtra por str_cod; deixe % para todos."
+                        TextWrapping="Wrap"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox
+                            x:Name="FilasDisponiveis"
+                            HorizontalAlignment="Stretch"
+                            PlaceholderText="Carregue as filas usadas nos últimos 7 dias" />
+                        <Button x:Name="BotaoCarregar" Grid.Column="1" Content="Carregar do banco" Click="CarregarFilas_Click" />
+                        <Button Grid.Column="2" Content="Adicionar" Click="AdicionarSelecionada_Click" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="8" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Código do médico" Style="{StaticResource CaptionTextBlockStyle}" />
+                        <TextBlock Grid.Column="1" Text="Setor" Style="{StaticResource CaptionTextBlockStyle}" />
+                        <TextBlock Grid.Column="2" Text="Nome no painel (opcional)" Style="{StaticResource CaptionTextBlockStyle}" />
+                    </Grid>
+
+                    <ItemsControl x:Name="ListaFilas">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:FilaConfigItem">
+                                <Grid ColumnSpacing="8" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        Text="{x:Bind Codigo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="ex.: 1234"
+                                        InputScope="Number" />
+                                    <TextBox
+                                        Grid.Column="1"
+                                        Text="{x:Bind Setor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="%" />
+                                    <TextBox
+                                        Grid.Column="2"
+                                        Text="{x:Bind Nome, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="Usa o nome cadastrado no Smart" />
+                                    <Button
+                                        Grid.Column="3"
+                                        Click="RemoverFila_Click"
+                                        ToolTipService.ToolTip="Remover fila"
+                                        AutomationProperties.Name="Remover fila">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Content="Adicionar fila digitando o código" Click="AdicionarVazia_Click" />
+                </StackPanel>
+
+                <!-- Exibição -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Exibição" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+                    <Grid ColumnSpacing="12" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <NumberBox
+                            x:Name="CampoIntervalo"
+                            Header="Buscar no banco a cada (segundos)"
+                            Minimum="5"
+                            Maximum="600"
+                            SpinButtonPlacementMode="Inline" />
+                        <NumberBox
+                            x:Name="CampoJanela"
+                            Grid.Column="1"
+                            Header="Considerar quem chegou nas últimas (horas)"
+                            Minimum="1"
+                            Maximum="168"
+                            SpinButtonPlacementMode="Inline" />
+                        <ComboBox
+                            x:Name="CampoUnidade"
+                            Grid.Row="1"
+                            Header="O tempo máximo da fila no Smart está em"
+                            HorizontalAlignment="Stretch">
+                            <x:String>Horas</x:String>
+                            <x:String>Minutos</x:String>
+                        </ComboBox>
+                        <NumberBox
+                            x:Name="CampoColunas"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Header="Filas lado a lado (as demais vão para baixo)"
+                            Minimum="1"
+                            Maximum="8"
+                            SpinButtonPlacementMode="Inline" />
+                    </Grid>
+
+                    <ToggleSwitch
+                        x:Name="CampoAbreviar"
+                        Header="Mostrar só o primeiro nome e a inicial do sobrenome (ex.: Maria S.)" />
+
+                    <ToggleSwitch
+                        x:Name="CampoAnexos"
+                        Header="Permitir abrir os pedidos de exames e os PDFs do paciente" />
+                    <NumberBox
+                        x:Name="CampoDias"
+                        Header="Buscar pedidos e PDFs dos últimos (dias)"
+                        Minimum="1"
+                        Maximum="365"
+                        MaxWidth="360"
+                        HorizontalAlignment="Left"
+                        SpinButtonPlacementMode="Inline" />
+                    <TextBlock
+                        Text="Desligue se a tela ficar num lugar onde pacientes podem ver. Exames sigilosos e registros excluídos nunca aparecem."
+                        TextWrapping="Wrap"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <!-- Atender pelo painel (grava no Smart) -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Atender pelo painel" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock
+                        Text="Com isto ligado, dois cliques no paciente (ou botão direito, ou o botão embaixo) inicia o atendimento, e depois dá para finalizar. Cada início e cada baixa pedem o usuário e a senha do Smart de quem está fazendo. Isso GRAVA na fila do Smart: o status do paciente muda de verdade. Antes de ligar, rode o sql\permitir-atender.sql no servidor."
+                        TextWrapping="Wrap"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <ToggleSwitch x:Name="CampoPermitirAcoes" Header="Permitir iniciar e finalizar atendimento pelo painel" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <ComboBox
+                            x:Name="CampoResponsavelModo"
+                            Header="Responsável gravado no Smart"
+                            MinWidth="340"
+                            SelectionChanged="CampoResponsavelModo_SelectionChanged">
+                            <x:String>Código da própria fila (como o Smart faz)</x:String>
+                            <x:String>Um código fixo de profissional</x:String>
+                            <x:String>Não gravar responsável</x:String>
+                        </ComboBox>
+                        <TextBox
+                            x:Name="CampoResponsavelCodigo"
+                            Header="Código (psv)"
+                            PlaceholderText="ex.: 478"
+                            InputScope="Number"
+                            Width="140"
+                            Visibility="Collapsed" />
+                    </StackPanel>
+                    <!-- Usuário e senha fixos: opcional, por conta e risco de quem configura -->
+                    <ToggleSwitch
+                        x:Name="CampoLoginFixo"
+                        Header="Usar um usuário e senha do Smart fixos neste computador (não pede na hora)"
+                        Toggled="CampoLoginFixo_Toggled" />
+                    <StackPanel x:Name="CamposLoginFixo" Spacing="8" Visibility="Collapsed">
+                        <Grid ColumnSpacing="12" MaxWidth="560" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                x:Name="CampoLoginFixoUsuario"
+                                Header="Usuário do Smart"
+                                CharacterCasing="Upper"
+                                MaxLength="10" />
+                            <PasswordBox
+                                x:Name="CampoLoginFixoSenha"
+                                Grid.Column="1"
+                                Header="Senha do Smart"
+                                MaxLength="30" />
+                        </Grid>
+                        <InfoBar
+                            Severity="Warning"
+                            IsOpen="True"
+                            IsClosable="False"
+                            Title="Tudo vai ficar no nome desse usuário"
+                            Message="Qualquer pessoa que clicar neste computador vai iniciar e dar baixa como esse usuário, sem digitar senha. A responsabilidade é de quem configurou. A senha fica criptografada pelo Windows e só funciona neste computador." />
+                    </StackPanel>
+
+                    <TextBlock
+                        Text="Quem iniciou e quem deu baixa aparece em &quot;Pacientes já atendidos hoje&quot;, embaixo das filas. Tudo também fica registrado em acoes.log, na pasta do painel neste computador."
+                        TextWrapping="Wrap"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                </StackPanel>
+
+                <!-- Cor dos cabeçalhos -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Cor dos cabeçalhos das filas" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock
+                        Text="O texto do cabeçalho fica preto ou branco sozinho, conforme a cor, para continuar legível."
+                        TextWrapping="Wrap"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                    <StackPanel x:Name="PaletaCabecalho" Orientation="Horizontal" Spacing="8" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <!-- Prévia de um cabeçalho de verdade -->
+                        <Border x:Name="AmostraCabecalho" CornerRadius="6" Padding="16,10" MinWidth="220">
+                            <TextBlock x:Name="AmostraCabecalhoTexto" Text="RAIO X" FontSize="18" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock x:Name="NomeCorCabecalho" VerticalAlignment="Center" />
+                        <Button Content="Outra cor…" VerticalAlignment="Center">
+                            <Button.Flyout>
+                                <Flyout x:Name="FlyoutCabecalho">
+                                    <StackPanel Spacing="12">
+                                        <ColorPicker
+                                            x:Name="SeletorCabecalho"
+                                            IsAlphaEnabled="False"
+                                            IsMoreButtonVisible="False"
+                                            IsColorChannelTextInputVisible="False"
+                                            IsHexInputVisible="True" />
+                                        <Button
+                                            Content="Usar esta cor"
+                                            HorizontalAlignment="Stretch"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            Click="UsarCabecalhoPersonalizado_Click" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Acesso às configurações -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Acesso às configurações" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock
+                        Text="O painel pode ser visto por qualquer um; esta tela pede usuário e senha. Para trocar a senha, preencha os dois campos de senha; deixe em branco para manter a atual."
+                        TextWrapping="Wrap"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CampoAdminUsuario" Header="Usuário" />
+                        <PasswordBox x:Name="CampoAdminSenha" Grid.Column="1" Header="Nova senha" />
+                        <PasswordBox x:Name="CampoAdminConfirma" Grid.Column="2" Header="Confirme a nova senha" />
+                    </Grid>
+                </StackPanel>
+
+                <TextBlock
+                    Text="Painel de Filas, by axchys"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+
+                <TextBlock
+                    x:Name="CaminhoConfig"
+                    TextWrapping="Wrap"
+                    IsTextSelectionEnabled="True"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Rodapé fixo -->
+        <Border
+            Grid.Row="1"
+            Padding="24,16"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="Cancelar" Click="Cancelar_Click" />
+                <Button Content="Salvar e voltar ao painel" Style="{StaticResource AccentButtonStyle}" Click="Salvar_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>

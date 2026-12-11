@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CoisasDaImagem.Views.AnexosPopup"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:services="using:CoisasDaImagem.Services">
+
+    <!-- Fundo escurecido: clicar fora fecha -->
+    <Grid Background="{ThemeResource SmokeFillColorDefaultBrush}" Tapped="Fundo_Tapped">
+        <Grid
+            Margin="48,32"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Tapped="Janela_Tapped">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Cabeçalho -->
+            <Grid Background="{StaticResource MarcaBrush}" CornerRadius="8,8,0,0" Padding="24,14" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock x:Name="Titulo" Foreground="{StaticResource MarcaTextoBrush}" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <!-- O que a recepção lançou, para comparar com o PDF aberto -->
+                    <TextBlock x:Name="Subtitulo" Foreground="{StaticResource MarcaTextoBrush}" FontSize="15" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button
+                    Grid.Column="1"
+                    Click="Fechar_Click"
+                    Foreground="{StaticResource MarcaTextoBrush}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    ToolTipService.ToolTip="Fechar (Esc)"
+                    AutomationProperties.Name="Fechar">
+                    <FontIcon Glyph="&#xE711;" FontSize="16" />
+                </Button>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="360" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Coluna da esquerda: pedidos de exames e lista de PDFs -->
+                <Grid BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,1,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <ListView x:Name="Lista" SelectionMode="Single" SelectionChanged="Lista_SelectionChanged" Padding="0,0,0,8">
+                        <ListView.Header>
+                            <StackPanel Padding="16,16,16,4" Spacing="6">
+                                <TextBlock Text="PDFs anexados às OS" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock
+                                    x:Name="Periodo"
+                                    TextWrapping="Wrap"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                <TextBlock
+                                    x:Name="SemDocumentos"
+                                    Text="Nenhum PDF anexado no período."
+                                    Visibility="Collapsed"
+                                    FontSize="13"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </ListView.Header>
+
+                        <ListView.Footer>
+                            <StackPanel Padding="16,16,16,4" Spacing="10">
+                                <TextBlock Text="Pedidos de exames feitos no sistema" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock
+                                    x:Name="SemPedidos"
+                                    Text="Nenhum pedido no sistema no período."
+                                    Visibility="Collapsed"
+                                    FontSize="13"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <ItemsControl x:Name="ListaPedidos">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="services:PedidoExame">
+                                            <Border
+                                                Margin="0,0,0,8"
+                                                Padding="12,10"
+                                                CornerRadius="6"
+                                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                BorderThickness="1">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{x:Bind Titulo}" FontWeight="SemiBold" />
+                                                    <TextBlock
+                                                        Text="{x:Bind Detalhe}"
+                                                        FontSize="13"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    <TextBlock Text="{x:Bind ExamesTexto}" FontSize="14" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ListView.Footer>
+
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="services:Documento">
+                                <StackPanel Padding="4,10" Spacing="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon
+                                            Glyph="&#xE735;"
+                                            FontSize="13"
+                                            Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                            Visibility="{x:Bind Destaque}"
+                                            ToolTipService.ToolTip="Marcado como destaque no Smart" />
+                                        <TextBlock Text="{x:Bind Titulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Text="{x:Bind Detalhe}"
+                                        FontSize="13"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind TemAlerta}">
+                                        <FontIcon
+                                            Glyph="&#xE7BA;"
+                                            FontSize="13"
+                                            VerticalAlignment="Top"
+                                            Margin="0,2,0,0"
+                                            Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                                        <TextBlock
+                                            Text="{x:Bind AlertaTexto}"
+                                            FontSize="13"
+                                            TextWrapping="Wrap"
+                                            MaxWidth="290"
+                                            Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Text="{x:Bind Observacao}"
+                                        Visibility="{x:Bind TemObservacao}"
+                                        FontSize="13"
+                                        TextWrapping="Wrap"
+                                        MaxLines="3"
+                                        TextTrimming="CharacterEllipsis"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <TextBlock
+                        Grid.Row="1"
+                        Padding="16,10"
+                        Text="Fecha sozinho após 5 minutos sem uso."
+                        TextWrapping="Wrap"
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                </Grid>
+
+                <!-- Visualizador -->
+                <Grid Grid.Column="1" Background="{ThemeResource LayerFillColorDefaultBrush}">
+                    <ScrollViewer x:Name="Visualizador" Padding="24" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="16">
+                            <!-- Aviso quando o arquivo parece ter sido enviado errado -->
+                            <InfoBar
+                                x:Name="AvisoArquivo"
+                                Severity="Warning"
+                                IsClosable="False"
+                                IsOpen="False"
+                                Title="Confira este arquivo" />
+                            <ItemsControl x:Name="Paginas">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="services:PaginaVm">
+                                        <StackPanel Margin="0,0,0,20" Spacing="6" HorizontalAlignment="Center" MaxWidth="1100">
+                                            <!-- Número da página e os botões de girar só esta página -->
+                                            <Grid ColumnSpacing="6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock
+                                                    Text="{x:Bind Rotulo}"
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <ProgressRing
+                                                    Grid.Column="1"
+                                                    Width="16"
+                                                    Height="16"
+                                                    IsActive="{x:Bind Girando, Mode=OneWay}" />
+                                                <Button
+                                                    Grid.Column="2"
+                                                    Padding="8,4"
+                                                    Click="GirarEsquerda_Click"
+                                                    IsEnabled="{x:Bind Livre, Mode=OneWay}"
+                                                    ToolTipService.ToolTip="Girar para a esquerda"
+                                                    AutomationProperties.Name="Girar a página para a esquerda">
+                                                    <FontIcon Glyph="&#xE7AD;" FontSize="14" RenderTransformOrigin="0.5,0.5">
+                                                        <FontIcon.RenderTransform>
+                                                            <ScaleTransform ScaleX="-1" />
+                                                        </FontIcon.RenderTransform>
+                                                    </FontIcon>
+                                                </Button>
+                                                <Button
+                                                    Grid.Column="3"
+                                                    Padding="8,4"
+                                                    Click="GirarDireita_Click"
+                                                    IsEnabled="{x:Bind Livre, Mode=OneWay}"
+                                                    ToolTipService.ToolTip="Girar para a direita"
+                                                    AutomationProperties.Name="Girar a página para a direita">
+                                                    <FontIcon Glyph="&#xE7AD;" FontSize="14" />
+                                                </Button>
+                                            </Grid>
+                                            <Border
+                                                HorizontalAlignment="Center"
+                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                BorderThickness="1">
+                                                <Image Source="{x:Bind Imagem, Mode=OneWay}" Stretch="Uniform" />
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock
+                                x:Name="AvisoPaginas"
+                                Visibility="Collapsed"
+                                HorizontalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <ProgressRing x:Name="Carregando" IsActive="False" Width="48" Height="48" />
+
+                    <StackPanel
+                        x:Name="PainelMensagem"
+                        Visibility="Collapsed"
+                        MaxWidth="520"
+                        Spacing="8"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                        <TextBlock
+                            x:Name="MensagemTitulo"
+                            FontSize="18"
+                            FontWeight="SemiBold"
+                            TextWrapping="Wrap"
+                            TextAlignment="Center" />
+                        <TextBlock
+                            x:Name="Mensagem"
+                            FontSize="15"
+                            TextWrapping="Wrap"
+                            TextAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

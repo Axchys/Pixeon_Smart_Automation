@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="CoisasDaImagem.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Cor dos cabeçalhos (padrão: vinho do logo). Muda em tempo real pelas
+                 configurações; o texto por cima vira preto ou branco para continuar legível. -->
+            <SolidColorBrush x:Key="MarcaBrush" Color="#99332E" />
+            <SolidColorBrush x:Key="MarcaTextoBrush" Color="White" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

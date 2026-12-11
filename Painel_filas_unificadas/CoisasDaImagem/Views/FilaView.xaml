@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CoisasDaImagem.Views.FilaView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:CoisasDaImagem.Models">
+
+    <UserControl.Resources>
+        <!-- Uma linha de paciente. Um clique seleciona; dois cliques iniciam o atendimento;
+             botão direito (ou segurar o dedo) abre as ações. -->
+        <DataTemplate x:Key="ModeloPaciente" x:DataType="models:PacienteVm">
+            <Grid
+                ColumnSpacing="14"
+                Background="Transparent"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1"
+                Tapped="Linha_Tapped"
+                DoubleTapped="Linha_DoubleTapped"
+                RightTapped="Linha_RightTapped">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="4" />
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Selecionado: fundo e contorno na cor de destaque do Windows -->
+                <Border
+                    Grid.ColumnSpan="4"
+                    Background="{ThemeResource AccentFillColorDefaultBrush}"
+                    Opacity="0.12"
+                    Visibility="{x:Bind Selecionado, Mode=OneWay}" />
+                <Border
+                    Grid.ColumnSpan="4"
+                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                    BorderThickness="2"
+                    Visibility="{x:Bind Selecionado, Mode=OneWay}" />
+
+                <!-- Faixa vermelha quando passou do tempo máximo da fila -->
+                <Border
+                    Background="{ThemeResource SystemFillColorCriticalBrush}"
+                    Visibility="{x:Bind EmAtraso, Mode=OneWay}" />
+                <!-- Faixa na cor de destaque para quem está em atendimento -->
+                <Border
+                    Background="{ThemeResource AccentFillColorDefaultBrush}"
+                    Visibility="{x:Bind EmAtendimento, Mode=OneWay}" />
+
+                <TextBlock
+                    Grid.Column="1"
+                    Text="{x:Bind Posicao, Mode=OneWay}"
+                    Visibility="{x:Bind Esperando, Mode=OneWay}"
+                    FontSize="28"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center" />
+                <FontIcon
+                    Grid.Column="1"
+                    Glyph="&#xE77B;"
+                    FontSize="22"
+                    Visibility="{x:Bind EmAtendimento, Mode=OneWay}"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="2" Margin="0,12" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock
+                        Text="{x:Bind Nome, Mode=OneWay}"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        TextTrimming="CharacterEllipsis" />
+                    <!-- O que a recepção lançou: é isso que o PDF confirma -->
+                    <TextBlock
+                        Text="{x:Bind LancadoExames, Mode=OneWay}"
+                        Visibility="{x:Bind TemLancadoExames, Mode=OneWay}"
+                        FontSize="15"
+                        TextWrapping="Wrap"
+                        MaxLines="2"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Text="Sem pedido"
+                        Visibility="{x:Bind SemPedido, Mode=OneWay}"
+                        FontSize="15"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock
+                        Text="{x:Bind LancadoTexto, Mode=OneWay}"
+                        FontSize="13"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <HyperlinkButton
+                        Padding="0"
+                        Margin="0,4,0,0"
+                        Click="Anexos_Click"
+                        Visibility="{x:Bind TemAnexos, Mode=OneWay}"
+                        AutomationProperties.Name="Ver pedidos de exames e PDFs">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE8A5;" FontSize="14" />
+                            <TextBlock Text="{x:Bind AnexosTexto, Mode=OneWay}" FontSize="14" />
+                        </StackPanel>
+                    </HyperlinkButton>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Margin="0,12,20,12" VerticalAlignment="Center">
+                    <Grid HorizontalAlignment="Right">
+                        <TextBlock
+                            Text="{x:Bind AguardandoTexto, Mode=OneWay}"
+                            Visibility="{x:Bind NoPrazo, Mode=OneWay}"
+                            FontSize="24"
+                            FontWeight="SemiBold" />
+                        <TextBlock
+                            Text="{x:Bind AguardandoTexto, Mode=OneWay}"
+                            Visibility="{x:Bind EmAtraso, Mode=OneWay}"
+                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                            FontSize="24"
+                            FontWeight="SemiBold" />
+                    </Grid>
+                    <TextBlock
+                        Text="{x:Bind LegendaTempo, Mode=OneWay}"
+                        FontSize="13"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho: nome da fila e quantos estão esperando -->
+        <Grid Background="{StaticResource MarcaBrush}" CornerRadius="8,8,0,0" Padding="20,14" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock
+                    Text="{x:Bind Fila.Nome, Mode=OneWay}"
+                    Foreground="{StaticResource MarcaTextoBrush}"
+                    FontSize="22"
+                    FontWeight="SemiBold"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    Text="{x:Bind Fila.LimiteTexto, Mode=OneWay}"
+                    Foreground="{StaticResource MarcaTextoBrush}"
+                    Opacity="0.85"
+                    FontSize="13" />
+                <TextBlock
+                    Text="{x:Bind Fila.EmAtendimentoTexto, Mode=OneWay}"
+                    Visibility="{x:Bind Fila.TemEmAtendimento, Mode=OneWay}"
+                    Foreground="{StaticResource MarcaTextoBrush}"
+                    Opacity="0.85"
+                    FontSize="13" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock
+                    Text="{x:Bind Fila.Quantidade, Mode=OneWay}"
+                    Foreground="{StaticResource MarcaTextoBrush}"
+                    FontSize="34"
+                    FontWeight="SemiBold"
+                    HorizontalAlignment="Right" />
+                <TextBlock Text="esperando" Foreground="{StaticResource MarcaTextoBrush}"
+                    Opacity="0.85" FontSize="13" HorizontalAlignment="Right" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Lista: primeiro quem está em atendimento, depois quem espera -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock
+                    Text="Em atendimento"
+                    Visibility="{x:Bind Fila.TemEmAtendimento, Mode=OneWay}"
+                    Margin="20,12,20,4"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <ItemsControl ItemsSource="{x:Bind Fila.EmAtendimento}" ItemTemplate="{StaticResource ModeloPaciente}" />
+
+                <TextBlock
+                    Text="Esperando"
+                    Visibility="{x:Bind Fila.TemEmAtendimento, Mode=OneWay}"
+                    Margin="20,16,20,4"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <ItemsControl ItemsSource="{x:Bind Fila.Pacientes}" ItemTemplate="{StaticResource ModeloPaciente}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock
+            Grid.Row="1"
+            Text="Ninguém esperando"
+            Visibility="{x:Bind Fila.Vazia, Mode=OneWay}"
+            FontSize="16"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center" />
+    </Grid>
+</UserControl>
