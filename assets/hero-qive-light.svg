@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Smart Qive">
+<g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+<g transform="translate(8 40)">
+<text x="0" y="16" font-family="'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', monospace" font-size="14" letter-spacing="2.5" fill="#2F6F5E">PIXEON SMART AUTOMATION · 01</text>
+<text x="0" y="92" font-size="64" font-weight="600" letter-spacing="-1.2" fill="#1F2328">Smart Qive</text>
+<text x="0" y="144" font-size="22" fill="#59636E"><tspan x="0" dy="0">Lança no Smart, como compromissos temporários,</tspan><tspan x="0" dy="32">as NF-e que o hospital recebe pelo Qive.</tspan></text>
+<g transform="translate(0 228)"><rect x="0" y="0" width="128" height="36" rx="18" fill="#F1F3F5"/><text x="64.0" y="23.5" text-anchor="middle" font-size="15" fill="#3D444D">Python 3.8+</text><rect x="138" y="0" width="85" height="36" rx="18" fill="#F1F3F5"/><text x="180.5" y="23.5" text-anchor="middle" font-size="15" fill="#3D444D">pyodbc</text><rect x="233" y="0" width="128" height="36" rx="18" fill="#F1F3F5"/><text x="297.0" y="23.5" text-anchor="middle" font-size="15" fill="#3D444D">API do Qive</text><rect x="371" y="0" width="68" height="36" rx="18" fill="#F1F3F5"/><text x="405.0" y="23.5" text-anchor="middle" font-size="15" fill="#3D444D">NF-e</text><rect x="449" y="0" width="120" height="36" rx="18" fill="#F1F3F5"/><text x="509.0" y="23.5" text-anchor="middle" font-size="15" fill="#3D444D">SQL Server</text></g>
+</g>
+<rect x="1050" y="52" width="132" height="132" rx="30" fill="#2F6F5E"/><path d="M1090 80h36l18 18v58H1090z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/><path d="M1102 124l12 12 22-24" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

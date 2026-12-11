@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Smart CPG">
+<g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+<g transform="translate(8 40)">
+<text x="0" y="16" font-family="'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', monospace" font-size="14" letter-spacing="2.5" fill="#E3A869">PIXEON SMART AUTOMATION · 02</text>
+<text x="0" y="92" font-size="64" font-weight="600" letter-spacing="-1.2" fill="#F0F6FC">Smart CPG</text>
+<text x="0" y="144" font-size="22" fill="#9198A1"><tspan x="0" dy="0">Compras no cartão pelo Mercado Livre viram compromissos</tspan><tspan x="0" dy="32">a pagar no Smart, com o PDF da nota anexado.</tspan></text>
+<g transform="translate(0 228)"><rect x="0" y="0" width="128" height="36" rx="18" fill="#1E242C"/><text x="64.0" y="23.5" text-anchor="middle" font-size="15" fill="#C9D1D9">C# · .NET 8</text><rect x="138" y="0" width="94" height="36" rx="18" fill="#1E242C"/><text x="185.0" y="23.5" text-anchor="middle" font-size="15" fill="#C9D1D9">WinUI 3</text><rect x="242" y="0" width="206" height="36" rx="18" fill="#1E242C"/><text x="345.0" y="23.5" text-anchor="middle" font-size="15" fill="#C9D1D9">API do Mercado Livre</text><rect x="458" y="0" width="102" height="36" rx="18" fill="#1E242C"/><text x="509.0" y="23.5" text-anchor="middle" font-size="15" fill="#C9D1D9">IA local</text><rect x="570" y="0" width="120" height="36" rx="18" fill="#1E242C"/><text x="630.0" y="23.5" text-anchor="middle" font-size="15" fill="#C9D1D9">SQL Server</text></g>
+</g>
+<rect x="1050" y="52" width="132" height="132" rx="30" fill="#E3A869"/><rect x="1076" y="92" width="80" height="54" rx="10" fill="none" stroke="#FFFFFF" stroke-width="7"/><path d="M1076 110h80" stroke="#FFFFFF" stroke-width="7"/><path d="M1090 132h20" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+</g>
+</svg>
