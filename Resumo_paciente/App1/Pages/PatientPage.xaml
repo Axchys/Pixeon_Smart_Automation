@@ -1,0 +1,421 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Evolução IA - by axchys -->
+<Page
+    x:Class="App1.Pages.PatientPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:App1.Models"
+    xmlns:controls="using:App1.Controls"
+    NavigationCacheMode="Required"
+    Background="Transparent">
+
+    <Page.Resources>
+        <!-- Ficha compacta: 24 px por campo, fonte 12, como a tela do SMART -->
+        <x:Double x:Key="FormWidth">760</x:Double>
+        <Style x:Key="L" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="Box" TargetType="Border">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+        </Style>
+        <Style x:Key="BoxTall" TargetType="Border" BasedOn="{StaticResource Box}">
+            <Setter Property="Height" Value="52" />
+            <Setter Property="Padding" Value="6,3" />
+        </Style>
+        <!-- valor: só leitura, dá para selecionar e copiar -->
+        <Style x:Key="T" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="NoWrap" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="IsTextSelectionEnabled" Value="True" />
+        </Style>
+        <Style x:Key="TWrap" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="IsTextSelectionEnabled" Value="True" />
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+    </Page.Resources>
+
+    <Grid Padding="16,2,16,16" ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ============ Coluna da ficha (bloco compacto, canto superior esquerdo) ============ -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Width="{StaticResource FormWidth}">
+            <StackPanel Spacing="8">
+
+                <!-- busca + os dois botões -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <AutoSuggestBox x:Name="SearchBox" QueryIcon="Find"
+                                    PlaceholderText="Buscar por registro, prontuário, CPF, CNS ou nome"
+                                    QuerySubmitted="SearchBox_QuerySubmitted" TextChanged="SearchBox_TextChanged">
+                        <AutoSuggestBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:PatientSummary">
+                                <StackPanel Padding="0,4" Spacing="1">
+                                    <TextBlock Text="{x:Bind Nome}" Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="13" />
+                                    <TextBlock Text="{x:Bind Detalhe}" Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </AutoSuggestBox.ItemTemplate>
+                    </AutoSuggestBox>
+                    <Button x:Name="GenerateButton" Grid.Column="1" Style="{StaticResource AccentButtonStyle}"
+                            IsEnabled="False" Click="GenerateButton_Click"
+                            ToolTipService.ToolTip="Evolução do último atendimento do paciente">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8A5;" FontSize="14" />
+                            <TextBlock Text="Gerar relatório" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="HistoryButton" Grid.Column="2" IsEnabled="False" Click="HistoryButton_Click"
+                            ToolTipService.ToolTip="Um relatório com todos os atendimentos que o paciente já teve (pede confirmação)">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE81C;" FontSize="14" />
+                            <TextBlock Text="Histórico completo" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <ProgressBar x:Name="SearchProgress" IsIndeterminate="True" Visibility="Collapsed" />
+
+                <!-- vazio -->
+                <Border x:Name="EmptyState" Style="{StaticResource Card}" Height="220">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                        <FontIcon Glyph="&#xE77B;" FontSize="36" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <TextBlock Text="Nenhum paciente aberto" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Busque pelo registro, prontuário, CPF, CNS ou nome." FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- ficha -->
+                <Border x:Name="FormCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                    <StackPanel Spacing="8">
+                            <Grid ColumnSpacing="6" RowSpacing="4">
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="54" /><ColumnDefinition Width="84" /><ColumnDefinition Width="46" /><ColumnDefinition Width="*" /><ColumnDefinition Width="34" /><ColumnDefinition Width="34" /><ColumnDefinition Width="36" /><ColumnDefinition Width="78" /><ColumnDefinition Width="58" /></Grid.ColumnDefinitions>
+                              <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                              <TextBlock Style="{StaticResource L}" Text="Reg." />
+                              <Border Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="RegBox" Style="{StaticResource T}" TextAlignment="Center" FontWeight="SemiBold" /></Border>
+                              <TextBlock Grid.Column="2" Style="{StaticResource L}" Text="Nome" />
+                              <Border Grid.Column="3" Style="{StaticResource Box}"><TextBlock x:Name="NomeBox" Style="{StaticResource T}" FontWeight="SemiBold" /></Border>
+                              <TextBlock Grid.Column="4" Style="{StaticResource L}" Text="Sexo" />
+                              <Border Grid.Column="5" Style="{StaticResource Box}"><TextBlock x:Name="SexoBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                              <TextBlock Grid.Column="6" Style="{StaticResource L}" Text="Nasc." />
+                              <Border Grid.Column="7" Style="{StaticResource Box}"><TextBlock x:Name="NascBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                              <Border Grid.Column="8" Style="{StaticResource Box}"><TextBlock x:Name="IdadeBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                              <TextBlock Grid.Row="1" Style="{StaticResource L}" Text="Dt. reg." />
+                              <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="DtRegBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                              <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource L}" Text="Conv." />
+                              <Border Grid.Row="1" Grid.Column="3" Style="{StaticResource Box}"><TextBlock x:Name="ConvBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="1" Grid.Column="4" Style="{StaticResource L}" Text="Fone" />
+                              <Grid Grid.Row="1" Grid.Column="5" Grid.ColumnSpan="4" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="FoneBox" Style="{StaticResource T}" /></Border>
+                                  <controls:ReadOnlyCheck x:Name="VipCheck" Grid.Column="1" Text="VIP" Margin="4,0,0,0" />
+                                  <controls:ReadOnlyCheck x:Name="ProdRuralCheck" Grid.Column="2" Text="Prod. rural" Margin="4,0,0,0" />
+                              </Grid>
+                            </Grid>
+                        <Border CornerRadius="3" Padding="8,3" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE946;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock x:Name="AdmissionText" FontSize="12" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
+                            </StackPanel>
+                        </Border>
+                        <!-- alerta do cadastro (pac_alerta): aparece só quando existe -->
+                        <Border x:Name="AlertBox" Visibility="Collapsed" CornerRadius="3" Padding="8,4" BorderThickness="1"
+                                Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                                BorderBrush="{ThemeResource SystemFillColorCriticalBrush}">
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE7BA;" FontSize="12" VerticalAlignment="Top" Margin="0,2,0,0"
+                                          Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                <TextBlock x:Name="AlertText" Grid.Column="1" FontSize="12" TextWrapping="Wrap" MaxLines="3"
+                                           TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
+                            </Grid>
+                        </Border>
+                        <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" Margin="0,2" />
+                            <Grid ColumnSpacing="6" RowSpacing="4">
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="54" /><ColumnDefinition Width="176" /><ColumnDefinition Width="58" /><ColumnDefinition Width="176" /><ColumnDefinition Width="72" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                              <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                              <TextBlock Style="{StaticResource L}" Text="Pront." />
+                              <Border Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="ProntBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Column="2" Style="{StaticResource L}" Text="Status" />
+                              <Grid Grid.Column="3" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="52" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="StatusBox" Style="{StaticResource T}" /></Border>
+                                  <TextBlock Grid.Column="1" Style="{StaticResource L}" Text="Arq." />
+                                  <Border Grid.Column="2" Style="{StaticResource Box}"><TextBlock x:Name="ArqBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Column="4" Style="{StaticResource L}" Text="Titular" />
+                              <Border Grid.Column="5" Style="{StaticResource Box}"><TextBlock x:Name="TitularBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="1" Style="{StaticResource L}" Text="Matríc." />
+                              <Grid Grid.Row="1" Grid.Column="1" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="34" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="MatricBox" Style="{StaticResource T}" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}" ToolTipService.ToolTip="Dependente"><TextBlock x:Name="DepBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource L}" Text="Acomod." />
+                              <Border Grid.Row="1" Grid.Column="3" Style="{StaticResource Box}"><TextBlock x:Name="AcomodBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="1" Grid.Column="4" Style="{StaticResource L}" Text="Mãe" />
+                              <Border Grid.Row="1" Grid.Column="5" Style="{StaticResource Box}"><TextBlock x:Name="MaeBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="2" Style="{StaticResource L}" Text="Plano" />
+                              <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="PlanoBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource L}" Text="Lotação" />
+                              <Border Grid.Row="2" Grid.Column="3" Style="{StaticResource Box}"><TextBlock x:Name="LotacaoBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock x:Name="MatrEmpLabel" Grid.Row="2" Grid.Column="4" Style="{StaticResource L}" Text="Matríc. emp." />
+                              <Border Grid.Row="2" Grid.Column="5" Style="{StaticResource Box}"><TextBlock x:Name="MatrEmpBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="3" Style="{StaticResource L}" Text="Valid." />
+                              <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="ValidBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="3" Grid.Column="2" Style="{StaticResource L}" Text="Dt. val." />
+                              <Border Grid.Row="3" Grid.Column="3" Style="{StaticResource Box}"><TextBlock x:Name="DtValBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="3" Grid.Column="4" Style="{StaticResource L}" Text="Profissão" />
+                              <Border Grid.Row="3" Grid.Column="5" Style="{StaticResource Box}"><TextBlock x:Name="ProfBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="4" Style="{StaticResource L}" Text="G. sang." />
+                              <Grid Grid.Row="4" Grid.Column="1" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="GSangBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                                  <TextBlock Grid.Column="1" Style="{StaticResource L}" Text="Alt." />
+                                  <Border Grid.Column="2" Style="{StaticResource Box}"><TextBlock x:Name="AltBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="4" Grid.Column="2" Style="{StaticResource L}" Text="Peso" />
+                              <Grid Grid.Row="4" Grid.Column="3" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="1.5*" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="PesoBox" Style="{StaticResource T}" /></Border>
+                                  <TextBlock Grid.Column="1" Style="{StaticResource L}" Text="EC" />
+                                  <Border Grid.Column="2" Style="{StaticResource Box}" ToolTipService.ToolTip="Estado civil"><TextBlock x:Name="EcBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="4" Grid.Column="4" Style="{StaticResource L}" Text="Ocupação" />
+                              <Grid Grid.Row="4" Grid.Column="5" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="74" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="OcBox" Style="{StaticResource T}" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}" ToolTipService.ToolTip="Vínculo com a previdência"><TextBlock x:Name="VincBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="5" Style="{StaticResource L}" Text="CNS" />
+                              <Grid Grid.Row="5" Grid.Column="1" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="42" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="CnsBox" Style="{StaticResource T}" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="CnsPropBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="5" Grid.Column="2" Style="{StaticResource L}" Text="RG" />
+                              <Grid Grid.Row="5" Grid.Column="3" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="42" /><ColumnDefinition Width="30" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="RgBox" Style="{StaticResource T}" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}" ToolTipService.ToolTip="Órgão expedidor"><TextBlock x:Name="OrgBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                                  <Border Grid.Column="2" Style="{StaticResource Box}" ToolTipService.ToolTip="UF"><TextBlock x:Name="RgUfBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="5" Grid.Column="4" Style="{StaticResource L}" Text="CPF" />
+                              <Grid Grid.Row="5" Grid.Column="5" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="42" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="CpfBox" Style="{StaticResource T}" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="CpfPropBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="6" Style="{StaticResource L}" Text="NIT" />
+                              <Border Grid.Row="6" Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="NitBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="6" Grid.Column="2" Style="{StaticResource L}" Text="Natural." />
+                              <Border Grid.Row="6" Grid.Column="3" Style="{StaticResource Box}" ToolTipService.ToolTip="Naturalidade"><TextBlock x:Name="NaturalBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="6" Grid.Column="4" Style="{StaticResource L}" Text="Médico" />
+                              <Border Grid.Row="6" Grid.Column="5" Style="{StaticResource Box}"><TextBlock x:Name="MedicoBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="7" Style="{StaticResource L}" Text="E-mail" />
+                              <Border Grid.Row="7" Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="EmailBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="7" Grid.Column="2" Style="{StaticResource L}" Text="CID" />
+                              <Grid Grid.Row="7" Grid.Column="3" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="30" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}" ToolTipService.ToolTip="Versão do CID"><TextBlock x:Name="CidTipoBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="CidBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="7" Grid.Column="4" Style="{StaticResource L}" Text="Celular" />
+                              <Grid Grid.Row="7" Grid.Column="5" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="CelBox" Style="{StaticResource T}" /></Border>
+                                  <controls:ReadOnlyCheck x:Name="WhatsCheck" Grid.Column="1" Text="WhatsApp" Margin="4,0,0,0" />
+                              </Grid>
+                              <TextBlock Grid.Row="8" Style="{StaticResource L}" Text="CEP" />
+                              <Border Grid.Row="8" Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="CepBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="8" Grid.Column="2" Style="{StaticResource L}" Text="Tel. 2" />
+                              <Grid Grid.Row="8" Grid.Column="3" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="44" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="Tel2Box" Style="{StaticResource T}" /></Border>
+                                  <TextBlock Grid.Column="1" Style="{StaticResource L}" Text="Ramal" />
+                                  <Border Grid.Column="2" Style="{StaticResource Box}"><TextBlock x:Name="RamalBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="8" Grid.Column="4" Style="{StaticResource L}" Text="Trat." />
+                              <Border Grid.Row="8" Grid.Column="5" Style="{StaticResource Box}"><TextBlock x:Name="TratBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="9" Style="{StaticResource L}" Text="End." />
+                              <Grid Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="3" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="44" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}" ToolTipService.ToolTip="Tipo de logradouro"><TextBlock x:Name="LgrBox" Style="{StaticResource T}" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="EndBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="9" Grid.Column="4" Style="{StaticResource L}" Text="Nº" />
+                              <Grid Grid.Row="9" Grid.Column="5" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="48" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="NumBox" Style="{StaticResource T}" /></Border>
+                                  <TextBlock Grid.Column="1" Style="{StaticResource L}" Text="Compl." />
+                                  <Border Grid.Column="2" Style="{StaticResource Box}"><TextBlock x:Name="CompBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="10" Style="{StaticResource L}" Text="Bairro" />
+                              <Grid Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="3" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="64" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="BairroBox" Style="{StaticResource T}" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}" ToolTipService.ToolTip="Zona"><TextBlock x:Name="ZonaBox" Style="{StaticResource T}" /></Border>
+                              </Grid>
+                              <TextBlock Grid.Row="10" Grid.Column="4" Style="{StaticResource L}" Text="Cidade" />
+                              <Grid Grid.Row="10" Grid.Column="5" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="30" /></Grid.ColumnDefinitions>
+                                  <Border Style="{StaticResource Box}"><TextBlock x:Name="CidadeBox" Style="{StaticResource T}" /></Border>
+                                  <Border Grid.Column="1" Style="{StaticResource Box}"><TextBlock x:Name="UfBox" Style="{StaticResource T}" TextAlignment="Center" /></Border>
+                              </Grid>
+                              <controls:ReadOnlyCheck x:Name="NomeSocialCheck" Grid.Row="11" Grid.Column="1" Grid.ColumnSpan="3" Text="Usar nome social" HorizontalAlignment="Right" />
+                              <TextBlock Grid.Row="11" Grid.Column="4" Style="{StaticResource L}" Text="Nome social" />
+                              <Border Grid.Row="11" Grid.Column="5" Style="{StaticResource Box}"><TextBlock x:Name="NomeSocialBox" Style="{StaticResource T}" /></Border>
+                              <TextBlock Grid.Row="12" Style="{StaticResource L}" Text="Obs." VerticalAlignment="Top" Margin="0,4,0,0" />
+                              <Border Grid.Row="12" Grid.Column="1" Grid.ColumnSpan="3" Style="{StaticResource BoxTall}"><ScrollViewer><TextBlock x:Name="ObsBox" Style="{StaticResource TWrap}" /></ScrollViewer></Border>
+                              <TextBlock Grid.Row="12" Grid.Column="4" Style="{StaticResource L}" Text="Obs. recep." VerticalAlignment="Top" Margin="0,4,0,0" />
+                              <Border Grid.Row="12" Grid.Column="5" Style="{StaticResource BoxTall}"><ScrollViewer><TextBlock x:Name="ObsRecepBox" Style="{StaticResource TWrap}" /></ScrollViewer></Border>
+                            </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ============ Painel do relatório (aparece ao gerar, ocupa o resto da tela) ============ -->
+        <Border x:Name="ReportPanel" Grid.Column="1" Visibility="Collapsed" Style="{StaticResource Card}" Padding="14,10,10,14">
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid ColumnSpacing="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock x:Name="ReportTitleText" Text="Relatório do último atendimento" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="ReportInfoText" Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <!-- aparece habilitado quando há relatório gerado -->
+                    <Button x:Name="ExamButton" Grid.Column="1" Click="ExamButton_Click" IsEnabled="False" Margin="0,0,6,0"
+                            ToolTipService.ToolTip="Sugere exames da lista do hospital a partir do relatório e do penúltimo atendimento, em duas listas: mais necessários e check-up. O médico revisa e decide.">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE9D5;" FontSize="13" />
+                            <TextBlock Text="Exames sugeridos" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="CopyButton" Grid.Column="2" Click="CopyButton_Click" IsEnabled="False"
+                            Background="Transparent" BorderThickness="0" Width="34" Height="32" ToolTipService.ToolTip="Copiar relatório">
+                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                    </Button>
+                    <Button x:Name="DataButton" Grid.Column="3" Click="DataButton_Click" IsEnabled="False"
+                            Background="Transparent" BorderThickness="0" Width="34" Height="32" ToolTipService.ToolTip="Ver os dados enviados à IA">
+                        <FontIcon Glyph="&#xE890;" FontSize="14" />
+                    </Button>
+                    <Button x:Name="CloseReportButton" Grid.Column="4" Click="CloseReportButton_Click"
+                            Background="Transparent" BorderThickness="0" Width="34" Height="32" ToolTipService.ToolTip="Fechar painel">
+                        <FontIcon Glyph="&#xE711;" FontSize="12" />
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <TextBox x:Name="ReportBox" AcceptsReturn="True" TextWrapping="Wrap" IsSpellCheckEnabled="False"
+                             FontSize="13" ScrollViewer.VerticalScrollBarVisibility="Auto" TextChanged="ReportBox_TextChanged" />
+                    <StackPanel x:Name="GeneratingPanel" Visibility="Collapsed" Spacing="12"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ProgressRing IsActive="True" Width="36" Height="36" />
+                        <TextBlock x:Name="GeneratingText" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                        <Button x:Name="CancelButton" Content="Cancelar" HorizontalAlignment="Center" Click="CancelButton_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- ============ Exames sugeridos (abaixo do relatório) ============ -->
+                <Border x:Name="ExamPanel" Grid.Row="2" Visibility="Collapsed" MaxHeight="480"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                    <Grid RowSpacing="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid ColumnSpacing="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="Exames sugeridos" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock x:Name="ExamInfoText" Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                                           Text="Sugestão da IA a partir da lista do hospital. O médico revisa e decide." />
+                            </StackPanel>
+                            <Button x:Name="ExamCopyButton" Grid.Column="1" Click="ExamCopyButton_Click" IsEnabled="False" Margin="0,0,4,0"
+                                    ToolTipService.ToolTip="Copia os exames marcados para colar no SMART">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8C8;" FontSize="13" />
+                                    <TextBlock x:Name="ExamCopyText" Text="Copiar selecionados" FontSize="13" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="ExamRefreshButton" Grid.Column="2" Click="ExamButton_Click" IsEnabled="False"
+                                    Background="Transparent" BorderThickness="0" Width="34" Height="32"
+                                    ToolTipService.ToolTip="Sugerir de novo (relê a lista de exames e usa o relatório como está agora)">
+                                <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                            </Button>
+                            <Button x:Name="ExamCloseButton" Grid.Column="3" Click="ExamCloseButton_Click"
+                                    Background="Transparent" BorderThickness="0" Width="34" Height="32" ToolTipService.ToolTip="Fechar exames sugeridos">
+                                <FontIcon Glyph="&#xE711;" FontSize="12" />
+                            </Button>
+                        </Grid>
+
+                        <TextBlock x:Name="ExamSummaryText" Grid.Row="1" FontSize="12" TextWrapping="Wrap" FontStyle="Italic"
+                                   IsTextSelectionEnabled="True" Visibility="Collapsed" />
+
+                        <Grid Grid.Row="2">
+                            <ScrollViewer x:Name="ExamScroll" VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="ExamList" Spacing="2" Padding="0,0,14,4" />
+                            </ScrollViewer>
+                            <StackPanel x:Name="ExamBusyPanel" Orientation="Horizontal" Spacing="10" Visibility="Collapsed"
+                                        VerticalAlignment="Top" Margin="0,6,0,6">
+                                <ProgressRing IsActive="True" Width="20" Height="20" />
+                                <TextBlock x:Name="ExamBusyText" VerticalAlignment="Center" FontSize="13" />
+                                <Button Content="Cancelar" Click="ExamCancelButton_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

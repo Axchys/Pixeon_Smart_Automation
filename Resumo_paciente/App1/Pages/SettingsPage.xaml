@@ -1,0 +1,337 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Evolução IA - by axchys -->
+<Page
+    x:Class="App1.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:App1.Controls"
+    Background="Transparent">
+
+    <Page.Resources>
+        <x:Double x:Key="FieldWidth">320</x:Double>
+        <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="GroupTitle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+            <Setter Property="Margin" Value="0,16,0,4" />
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho: voltar | Configurações | Cancelar  Salvar -->
+        <Grid Padding="16,0,24,12" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Click="BackButton_Click" Background="Transparent" BorderThickness="0" Width="40" Height="36"
+                    VerticalAlignment="Center" ToolTipService.ToolTip="Voltar sem salvar">
+                <FontIcon Glyph="&#xE72B;" FontSize="16" />
+            </Button>
+            <TextBlock Grid.Column="1" Text="Configurações" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="Cancelar" Click="BackButton_Click" MinWidth="110" />
+            <Button Grid.Column="3" Content="Salvar" Style="{StaticResource AccentButtonStyle}" Click="SaveButton_Click" MinWidth="110" />
+        </Grid>
+
+        <!-- Navegação lateral como no Configurações do Windows -->
+        <NavigationView x:Name="Nav" Grid.Row="1" PaneDisplayMode="Left" OpenPaneLength="260"
+                        IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="False"
+                        AlwaysShowHeader="False" SelectionChanged="Nav_SelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Banco de dados" Tag="db">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE1D3;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Inteligência artificial" Tag="ai">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE945;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Relatório" Tag="report">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8A5;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Privacidade" Tag="privacy">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE72E;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Prompt" Tag="prompt">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE70F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Exames sugeridos" Tag="exams">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE9D5;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Aparência" Tag="look">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE790;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Sobre" Tag="about">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE946;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <ScrollViewer x:Name="ContentScroll">
+                <Grid Padding="32,20,32,32" MaxWidth="1000" HorizontalAlignment="Left">
+
+                    <!-- ========== Banco de dados ========== -->
+                    <StackPanel x:Name="DbSection" Spacing="4">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Banco de dados" />
+                        <InfoBar IsOpen="True" IsClosable="False" Severity="Informational" Margin="0,0,0,8"
+                                 Title="Somente leitura"
+                                 Message="O app só faz consultas (SELECT). Mesmo assim, peça ao TI um login com permissão apenas de leitura (db_datareader)." />
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Conexão" />
+                        <controls:SettingsCard Glyph="&#xE968;" Header="Servidor" Description="Nome ou IP do SQL Server do SMART. Ex.: SRV-SQL\SMART ou 10.0.0.5,1433">
+                            <TextBox x:Name="ServerBox" Width="{StaticResource FieldWidth}" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard Glyph="&#xE1D3;" Header="Banco" Description="Nome do banco de dados do SMART">
+                            <TextBox x:Name="DatabaseBox" Width="{StaticResource FieldWidth}" />
+                        </controls:SettingsCard>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Autenticação" />
+                        <controls:SettingsCard Glyph="&#xE77B;" Header="Usar o login do Windows"
+                                               Description="Desligado: entra com usuário e senha do SQL Server">
+                            <ToggleSwitch x:Name="WindowsAuthToggle" OnContent="Ligado" OffContent="Desligado" Toggled="WindowsAuthToggle_Toggled" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard x:Name="UserCard" Glyph="&#xE77B;" Header="Usuário" Description="Login do SQL Server">
+                            <TextBox x:Name="UserBox" Width="{StaticResource FieldWidth}" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard x:Name="PasswordCard" Glyph="&#xE8D7;" Header="Senha" Description="Guardada criptografada neste computador">
+                            <PasswordBox x:Name="DbPasswordBox" Width="{StaticResource FieldWidth}" PasswordRevealMode="Peek" />
+                        </controls:SettingsCard>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Desempenho e segurança" />
+                        <controls:SettingsCard Glyph="&#xE916;" Header="Não esperar bloqueios do SMART"
+                                               Description="Recomendado. Lê sem travar e sem ser travado pelo sistema em uso">
+                            <ToggleSwitch x:Name="ReadUncommittedToggle" OnContent="Ligado" OffContent="Desligado" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard Glyph="&#xE823;" Header="Tempo máximo por consulta" Description="Em segundos">
+                            <NumberBox x:Name="TimeoutBox" Width="160" Minimum="15" Maximum="600" SmallChange="15" SpinButtonPlacementMode="Inline" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard Glyph="&#xE72E;" Header="Exigir criptografia na conexão"
+                                               Description="Ligue se o servidor tiver certificado configurado">
+                            <ToggleSwitch x:Name="EncryptToggle" OnContent="Ligado" OffContent="Desligado" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard Glyph="&#xE8D7;" Header="Confiar no certificado do servidor"
+                                               Description="Necessário na maioria dos servidores internos">
+                            <ToggleSwitch x:Name="TrustCertToggle" OnContent="Ligado" OffContent="Desligado" />
+                        </controls:SettingsCard>
+
+                        <controls:SettingsCard Glyph="&#xE703;" Header="Testar conexão" Description="Confere se o app encontra a tabela de pacientes" Margin="0,16,0,0">
+                            <Button x:Name="TestDbButton" Content="Testar" Click="TestDbButton_Click" MinWidth="110" />
+                        </controls:SettingsCard>
+                        <InfoBar x:Name="DbInfo" IsOpen="False" IsClosable="True" />
+                    </StackPanel>
+
+                    <!-- ========== Inteligência artificial ========== -->
+                    <StackPanel x:Name="AiSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Inteligência artificial" />
+
+                        <controls:SettingsCard Glyph="&#xE945;" Header="Provedor" Description="Quem vai escrever o relatório">
+                            <ComboBox x:Name="ProviderCombo" Width="{StaticResource FieldWidth}" SelectionChanged="ProviderCombo_SelectionChanged" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard x:Name="BaseUrlCard" Glyph="&#xE774;" Header="Endereço da API"
+                                               Description="Ex.: https://api.deepseek.com/v1 ou http://localhost:11434/v1 (Ollama no hospital)">
+                            <TextBox x:Name="BaseUrlBox" Width="{StaticResource FieldWidth}" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard x:Name="KeyCard" Glyph="&#xE8D7;" Header="Chave da API" Description="">
+                            <PasswordBox x:Name="ApiKeyBox" Width="{StaticResource FieldWidth}" PasswordRevealMode="Peek" PlaceholderText="Cole a chave aqui" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard Glyph="&#xE950;" Header="Modelo" Description="Só aparecem os modelos liberados para a sua chave">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ComboBox x:Name="ModelCombo" Width="260" IsEditable="True" PlaceholderText="Escolha ou digite" />
+                                <Button x:Name="LoadModelsButton" Click="LoadModelsButton_Click" ToolTipService.ToolTip="Carregar modelos disponíveis">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                                        <TextBlock Text="Carregar" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </controls:SettingsCard>
+                        <InfoBar x:Name="ModelInfo" IsOpen="False" IsClosable="True" />
+                        <controls:SettingsCard Glyph="&#xE8C4;" Header="Tamanho máximo da resposta"
+                                               Description="Em tokens. Usado pelo Claude e pelos compatíveis; aumente se o relatório vier cortado">
+                            <NumberBox x:Name="MaxTokensBox" Width="160" Minimum="1000" Maximum="64000" SmallChange="1000" LargeChange="4000" SpinButtonPlacementMode="Inline" />
+                        </controls:SettingsCard>
+                        <InfoBar IsOpen="True" IsClosable="False" Severity="Informational" Margin="0,8,0,0" Title="Chave protegida"
+                                 Message="Cada provedor guarda a sua chave, criptografada com a proteção do Windows deste usuário." />
+                    </StackPanel>
+
+                    <!-- ========== Relatório ========== -->
+                    <StackPanel x:Name="ReportSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Relatório" />
+                        <InfoBar IsOpen="True" IsClosable="False" Severity="Informational" Margin="0,0,0,8"
+                                 Title="O que cada botão lê"
+                                 Message="&quot;Gerar relatório&quot; lê só o último atendimento (a internação, o PS ou a consulta mais recente; PS seguido de internação conta como um só), mais o contexto resumido: CIDs, internações, cirurgias e receitas do último ano. &quot;Histórico completo&quot; lê todos os atendimentos, do mais recente para o mais antigo, até o limite de caracteres abaixo." />
+                        <controls:SettingsCard Glyph="&#xE95E;" Header="Incluir prescrições e receitas"
+                                               Description="Base para o MCU e a conduta. Prescrições diárias iguais viram uma linha só">
+                            <ToggleSwitch x:Name="PrescriptionsToggle" OnContent="Ligado" OffContent="Desligado" />
+                        </controls:SettingsCard>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Limites (custo e velocidade)" />
+                        <controls:SettingsCard Glyph="&#xE9D9;" Header="Máximo de caracteres por relatório"
+                                               Description="Se passar, os registros mais antigos são resumidos; as últimas 48 horas ficam inteiras. No histórico completo, também define quantos registros vêm em detalhe">
+                            <NumberBox x:Name="MaxCharsBox" Width="180" Minimum="20000" Maximum="1000000" SmallChange="10000" LargeChange="50000" SpinButtonPlacementMode="Inline" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard Glyph="&#xE8A4;" Header="Máximo de caracteres por registro" Description="Corta evoluções ou laudos muito longos">
+                            <NumberBox x:Name="MaxItemBox" Width="180" Minimum="500" Maximum="50000" SmallChange="1000" SpinButtonPlacementMode="Inline" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard Glyph="&#xE7B8;" Header="Tamanho máximo de laudo (RTF ou PDF)"
+                                               Description="Em KB. Laudos maiores não são baixados">
+                            <NumberBox x:Name="MaxRtfBox" Width="180" Minimum="100" Maximum="20000" SmallChange="500" SpinButtonPlacementMode="Inline" />
+                        </controls:SettingsCard>
+                    
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Laudos em PDF (avançado)" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,4"
+                                   Text="O app procura o PDF sozinho: dentro do laudo RTF e nas colunas da tabela rcl. Se o seu SMART guarda o PDF em outra tabela, peça ao TI um SELECT que devolva o PDF (binário, base64 ou caminho do arquivo) usando os parâmetros @pac_reg, @dthr, @osm_serie, @osm, @smm e @cod. Deixe vazio para usar só a busca automática." />
+                        <TextBox x:Name="PdfQueryBox" AcceptsReturn="True" TextWrapping="Wrap" Height="96" IsSpellCheckEnabled="False"
+                                 PlaceholderText="Ex.: SELECT arq_conteudo FROM laudo_pdf WHERE pac_reg = @pac_reg AND osm_num = @osm AND smm_num = @smm" />
+                        <TextBlock x:Name="PdfQueryStatus" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed"
+                                   Text="Só é aceito um SELECT simples, sem ponto e vírgula e sem comandos que alteram dados." />
+                    </StackPanel>
+
+                    <!-- ========== Privacidade ========== -->
+                    <StackPanel x:Name="PrivacySection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Privacidade" />
+                        <controls:SettingsCard Glyph="&#xE72E;" Header="Anonimizar os dados enviados à IA"
+                                               Description="Tira nome, nome da mãe, CPF, CNS, RG e telefones. Só desligue com aval do DPO do hospital">
+                            <ToggleSwitch x:Name="AnonymizeToggle" OnContent="Ligado" OffContent="Desligado" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard Glyph="&#xE7BA;" Header="Enviar exames sigilosos"
+                                               Description="Exames marcados como sigilosos no SMART (ex.: sorologias). Desligado: a IA só sabe que existem">
+                            <ToggleSwitch x:Name="ConfidentialToggle" OnContent="Ligado" OffContent="Desligado" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard x:Name="FolderCard" Glyph="&#xE8B7;" Header="Pasta de configuração"
+                                               Description="">
+                            <Button Content="Abrir pasta" Click="OpenFolderButton_Click" MinWidth="110" />
+                        </controls:SettingsCard>
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="4,8,0,0"
+                                   Text="Na pasta ficam o campos_formulario.json (nomes dos campos das fichas do SMART, edite quando o app avisar de campos sem nome) e o erros.log." />
+                    </StackPanel>
+
+                    <!-- ========== Prompt ========== -->
+                    <StackPanel x:Name="PromptSection" Spacing="8" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Prompt" />
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Relatório do último atendimento" Margin="0,0,0,0" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Instruções do botão &quot;Gerar relatório&quot;. O padrão segue o formato do seu documento e proíbe inventar dados." />
+                        <TextBox x:Name="PromptBox" AcceptsReturn="True" TextWrapping="Wrap" Height="460"
+                                 IsSpellCheckEnabled="False" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        <Button Click="RestorePromptButton_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE777;" FontSize="14" />
+                                <TextBlock Text="Restaurar o prompt padrão" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Histórico completo" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Instruções do botão &quot;Histórico completo&quot;: um resumo de todos os atendimentos, para o médico ter uma base do caso (sem conduta)." />
+                        <TextBox x:Name="HistoryPromptBox" AcceptsReturn="True" TextWrapping="Wrap" Height="460"
+                                 IsSpellCheckEnabled="False" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        <Button Click="RestoreHistoryPromptButton_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE777;" FontSize="14" />
+                                <TextBlock Text="Restaurar o prompt padrão do histórico" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- ========== Exames sugeridos ========== -->
+                    <StackPanel x:Name="ExamSection" Spacing="8" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Exames sugeridos" />
+                        <InfoBar IsOpen="True" IsClosable="False" Severity="Informational"
+                                 Title="Como funciona"
+                                 Message="Depois de gerar o relatório, o botão &quot;Exames sugeridos&quot; lê a lista de exames abaixo (a cada clique, então exame incluído ou removido no SMART já aparece) e o penúltimo atendimento do paciente, como vem do banco. Manda tudo para a IA junto com o relatório e os exames já pedidos. A IA vê se o penúltimo tem relação com o atual (se não tiver, usa só o atual) e devolve duas listas: mais necessários (marcados) e check-up (desmarcados). Nada é gravado no banco." />
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Lista de exames (consulta no banco)" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Coluna 1 = código, coluna 2 = nome do exame. Opcional: uma coluna chamada grupo (ou categoria) separa a lista na tela, ex.: LABORATÓRIO, IMAGEM. Só é aceito um SELECT simples, sem ponto e vírgula." />
+                        <TextBox x:Name="ExamQueryBox" AcceptsReturn="True" TextWrapping="Wrap" Height="150" IsSpellCheckEnabled="False"
+                                 FontFamily="Consolas" FontSize="13" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        <TextBlock x:Name="ExamQueryStatus" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed"
+                                   Text="Só é aceito um SELECT simples, sem ponto e vírgula e sem comandos que alteram dados." />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="TestExamQueryButton" Click="TestExamQueryButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE768;" FontSize="14" />
+                                    <TextBlock Text="Testar consulta" />
+                                </StackPanel>
+                            </Button>
+                            <Button Click="RestoreExamQueryButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE777;" FontSize="14" />
+                                    <TextBlock Text="Restaurar consulta padrão" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <InfoBar x:Name="ExamQueryInfo" IsOpen="False" IsClosable="True" />
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Observações sobre a lista" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Explicam para a IA exames com nomes parecidos e para que cada um serve (regra 6 do prompt). O texto padrão é um ponto de partida: revise com a equipe médica." />
+                        <TextBox x:Name="ExamNotesBox" AcceptsReturn="True" TextWrapping="Wrap" Height="260" IsSpellCheckEnabled="False"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        <Button Click="RestoreExamNotesButton_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE777;" FontSize="14" />
+                                <TextBlock Text="Restaurar observações padrão" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Prompt do classificador" />
+                        <TextBox x:Name="ExamPromptBox" AcceptsReturn="True" TextWrapping="Wrap" Height="420" IsSpellCheckEnabled="False"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        <Button Click="RestoreExamPromptButton_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE777;" FontSize="14" />
+                                <TextBlock Text="Restaurar o prompt padrão" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- ========== Aparência ========== -->
+                    <StackPanel x:Name="LookSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Aparência" />
+                        <controls:SettingsCard Glyph="&#xE790;" Header="Tema" Description="Também dá para trocar pelo botão de lua/sol no topo da janela">
+                            <ComboBox x:Name="ThemeCombo" Width="200">
+                                <ComboBoxItem Content="Claro" />
+                                <ComboBoxItem Content="Escuro" />
+                            </ComboBox>
+                        </controls:SettingsCard>
+                    </StackPanel>
+
+                    <!-- ========== Sobre ========== -->
+                    <StackPanel x:Name="AboutSection" Spacing="4" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Sobre" />
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="20,18">
+                            <Grid ColumnSpacing="18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE95E;" FontSize="36" VerticalAlignment="Center"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Evolução IA" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                    <TextBlock>
+                                        <Run Text="Desenvolvido por " /><Run Text="axchys" FontWeight="SemiBold"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    </TextBlock>
+                                    <TextBlock x:Name="VersionText" Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="LicenseText" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                               Margin="0,6,0,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </NavigationView>
+    </Grid>
+</Page>

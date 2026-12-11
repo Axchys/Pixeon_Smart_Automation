@@ -1,0 +1,68 @@
+LICENÇA DE USO NÃO COMERCIAL — EVOLUÇÃO IA
+Versão 1.0, dezembro de 2026
+
+Copyright (c) 2026 Gustavo Soares Bitencourt (axchys)
+https://github.com/Axchys
+
+Aviso obrigatório: Evolução IA — Copyright (c) 2026 Gustavo Soares Bitencourt (axchys).
+Uso livre e não comercial; venda proibida sem autorização do autor.
+
+In short (English): free to use, copy and modify at no cost. Selling it, charging for it or
+including it in any paid product or service is prohibited without the author's written permission.
+
+1. O QUE É PERMITIDO, DE GRAÇA
+
+Qualquer pessoa ou instituição pode, sem pagar nada ao autor:
+  a) usar o software, inclusive dentro de hospitais, clínicas e outras instituições de saúde;
+  b) ler e estudar o código-fonte;
+  c) copiar e modificar o software, à vontade;
+  d) distribuir cópias do software original ou modificado, desde que de graça e seguindo a
+     cláusula 3.
+
+2. O QUE É PROIBIDO SEM AUTORIZAÇÃO PRÉVIA E POR ESCRITO DO AUTOR
+
+  a) vender, alugar, licenciar ou sublicenciar o software, no todo ou em parte, original ou
+     modificado;
+  b) cobrar qualquer valor pela cópia, pelo download, pela instalação, pela ativação ou pelo
+     acesso ao software;
+  c) incluir o software, ou partes do código, em produto, sistema, assinatura ou serviço pago,
+     inclusive software como serviço (SaaS);
+  d) distribuir o software ou versões modificadas sob outra licença;
+  e) remover, esconder ou alterar este arquivo, o aviso obrigatório ou os avisos de autoria e de
+     copyright que estão nos arquivos do código.
+
+3. DISTRIBUIÇÃO
+
+Quem distribuir o software, original ou modificado, deve entregar junto este arquivo LICENSE e o
+aviso obrigatório, e deixar claro quais alterações fez. Versões modificadas continuam sujeitas a
+esta mesma licença.
+
+4. USO CLÍNICO
+
+O Evolução IA não é dispositivo médico e não substitui o julgamento do profissional de saúde.
+Tudo o que ele gera com inteligência artificial (evoluções, históricos e sugestões de exames) é
+um rascunho que deve ser lido, conferido e corrigido por um médico antes de qualquer uso.
+A instituição que usa o software é a responsável por configurá-lo, pela proteção dos dados dos
+pacientes (LGPD) e pela escolha do serviço de IA para onde os dados são enviados.
+
+5. SEM GARANTIA
+
+O software é fornecido "no estado em que se encontra", sem garantia de qualquer tipo. Na medida
+permitida pela lei, o autor não responde por danos de qualquer natureza decorrentes do uso, do
+mau uso ou da impossibilidade de uso do software.
+
+6. VIOLAÇÃO
+
+Quem descumprir esta licença perde automaticamente as permissões da cláusula 1. Se a violação for
+corrigida em até 30 dias depois de um aviso por escrito do autor, as permissões voltam a valer.
+
+7. LICENÇA COMERCIAL
+
+Para vender, cobrar pelo software ou incluí-lo em um produto pago, é preciso uma licença
+comercial, negociada diretamente com o autor pelo GitHub (https://github.com/Axchys).
+
+8. LEI APLICÁVEL
+
+Esta licença é regida pelas leis brasileiras, em especial a Lei nº 9.609/1998 (Lei do Software) e
+a Lei nº 9.610/1998 (Lei de Direitos Autorais). Nada nesta licença transfere a titularidade do
+software, que continua sendo do autor.

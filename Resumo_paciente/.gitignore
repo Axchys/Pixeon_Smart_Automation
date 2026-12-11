@@ -1,0 +1,12 @@
+# Visual Studio / build
+.vs/
+bin/
+obj/
+publish/
+*.user
+*.suo
+
+# configurações locais (nunca no git)
+config.json
+campos_formulario.json
+*.log
